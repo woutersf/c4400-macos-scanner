@@ -91,3 +91,7 @@ This stops and removes the login agent, `airsaned`, the HPLIP backend and its co
 ## License
 
 HPLIP is licensed under GPL v2 or later (parts BSD and MIT), see `COPYING`. The patch and scripts here are released under the same terms. Source of the prebuilt binaries: HPLIP 3.25.8 plus `macos-hpaio.patch`, built with `build.sh`.
+
+## Author
+
+Made by [Frederik Wouters](https://frederikwouters.be). Questions or improvements: open an issue or pull request.
