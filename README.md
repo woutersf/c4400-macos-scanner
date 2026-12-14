@@ -51,7 +51,7 @@ The patch stubs out the Orblite backend (unused by this model) because its heade
 
 - Scanner only. Printing is not covered.
 - Tested on a C4480 on macOS 26 (Tahoe), Apple Silicon. Other C4400 models use the same backend and should work.
-- Glass scanning works. Memory card slots are not supported.
+- Glass scanning works. The memory card slot needs no software: macOS mounts it as a normal USB disk (tested with a 62 GB SD card, read OK).
 - Brew upgrades of `libusb` that change its major version can require a rebuild.
 
 ## Uninstall
