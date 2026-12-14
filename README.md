@@ -1,14 +1,14 @@
 # c4400-macos-scanner
 
+## How it works
+
+Apple removed the old HP scanner plugin and HP never shipped an Apple Silicon one for this model. The scanner itself is fine. This project builds the open-source `hpaio` scanner backend from [HPLIP](https://developers.hp.com/hp-linux-imaging-and-printing) for macOS and registers it with [SANE](http://www.sane-project.org/). It scans over USB with `scanimage`. For Preview and Image Capture, a small login service (AirSane) shares the scanner to macOS over Bonjour, so it appears whenever you plug the USB cable in. It does not provide printing.
+
 Make the scanner of the HP Photosmart C4400 series (C4410, C4480, C4483 and relatives) work again on modern macOS (Apple Silicon, Sonoma, Sequoia, Tahoe).
 
 Symptom this fixes: the printer shows up in System Settings, but Image Capture, Preview or "Scan" never find a scanner, even though the same device still scans fine on an old Mac.
 
 This project is unofficial and is not affiliated with or endorsed by HP. "HP" and "Photosmart" are trademarks of their owner and are used here only to describe the supported device.
-
-## How it works
-
-Apple removed the old HP scanner plugin and HP never shipped an Apple Silicon one for this model. The scanner itself is fine. This project builds the open-source `hpaio` scanner backend from [HPLIP](https://developers.hp.com/hp-linux-imaging-and-printing) for macOS and registers it with [SANE](http://www.sane-project.org/). It scans over USB with `scanimage`. It does not provide printing.
 
 ## Install (Apple Silicon)
 
@@ -41,20 +41,26 @@ For a window with buttons, `brew install xsane` and run `xsane`.
 Preview and Image Capture only list scanners that macOS itself knows, so SANE alone is not enough. [AirSane](https://github.com/SimulPiscator/AirSane) bridges the gap: it shares a SANE scanner on your Mac as a Bonjour (AirScan / eSCL) scanner, and macOS then lists it like a network scanner.
 
 ```
-brew install cmake sane-backends jpeg libpng
-git clone https://github.com/SimulPiscator/AirSane.git
-mkdir AirSane-build && cd AirSane-build
-cmake ../AirSane && make
-./airsaned
+git clone https://github.com/woutersf/c4400-macos-scanner.git
+cd c4400-macos-scanner
+./install-airsane.sh
 ```
 
-If macOS asks whether `airsaned` may accept incoming connections, click Allow. Keep it running, then in Preview use **File > Import from Scanner...** (or open Image Capture):
+This builds AirSane (pinned to the tested commit `ac02199`), installs it to `$(brew --prefix)/bin/airsaned`, and registers a login agent (`~/Library/LaunchAgents/io.github.c4400-macos-scanner.airsaned.plist`). No sudo. If macOS asks whether `airsaned` may accept incoming connections, click Allow.
+
+From then on it just works: it starts at login and keeps running. Plug the scanner in at any time, and it appears in Preview under **File > Import from Scanner...** (or in Image Capture). AirSane watches for USB hotplug events, so unplugging removes the scanner from the list and plugging it back in adds it again, without restarting anything. A scan in progress when you pull the cable will fail, so just scan again.
 
 ![Preview menu showing Import from Hewlett-Packard Photosmart_C4400_series](docs/preview-menu.png)
 
 ![Preview importing a scan from the C4400](docs/preview-import.png)
 
-To start `airsaned` automatically at login, see AirSane's [macOS instructions](https://github.com/SimulPiscator/AirSane/blob/master/README.macOS.md). The steps above run it as your user and need no sudo. Tested with AirSane built from its `master` branch (commit ac02199) on macOS 26.
+Useful commands:
+
+```
+tail -f ~/Library/Logs/airsaned.log                                   # server log
+launchctl print gui/$(id -u)/io.github.c4400-macos-scanner.airsaned   # agent status
+curl http://localhost:8090/eSCL/ScannerCapabilities                   # is the scanner shared?
+```
 
 ## Build from source (also for Intel Macs)
 
@@ -77,9 +83,10 @@ The patch stubs out the Orblite backend (unused by this model) because its heade
 ## Uninstall
 
 ```
-rm -rf "$(brew --prefix)/hplip" "$(brew --prefix)/etc/hp" "$(brew --prefix)"/lib/sane/libsane-hpaio*
+./uninstall.sh
 ```
-and remove the `hpaio` line from `$(brew --prefix)/etc/sane.d/dll.conf`.
+
+This stops and removes the login agent, `airsaned`, the HPLIP backend and its config. Homebrew packages such as `sane-backends` stay installed.
 
 ## License
 
