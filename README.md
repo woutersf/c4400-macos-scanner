@@ -36,6 +36,26 @@ cd c4400-macos-scanner
 Or directly: `scanimage -d 'hpaio:/usb/...' --resolution 300 --format=png -o page.png`.
 For a window with buttons, `brew install xsane` and run `xsane`.
 
+## Use it in Preview and Image Capture
+
+Preview and Image Capture only list scanners that macOS itself knows, so SANE alone is not enough. [AirSane](https://github.com/SimulPiscator/AirSane) bridges the gap: it shares a SANE scanner on your Mac as a Bonjour (AirScan / eSCL) scanner, and macOS then lists it like a network scanner.
+
+```
+brew install cmake sane-backends jpeg libpng
+git clone https://github.com/SimulPiscator/AirSane.git
+mkdir AirSane-build && cd AirSane-build
+cmake ../AirSane && make
+./airsaned
+```
+
+If macOS asks whether `airsaned` may accept incoming connections, click Allow. Keep it running, then in Preview use **File > Import from Scanner...** (or open Image Capture):
+
+![Preview menu showing Import from Hewlett-Packard Photosmart_C4400_series](docs/preview-menu.png)
+
+![Preview importing a scan from the C4400](docs/preview-import.png)
+
+To start `airsaned` automatically at login, see AirSane's [macOS instructions](https://github.com/SimulPiscator/AirSane/blob/master/README.macOS.md). The steps above run it as your user and need no sudo. Tested with AirSane 0.4.x on macOS 26.
+
 ## Build from source (also for Intel Macs)
 
 ```
