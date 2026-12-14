@@ -54,7 +54,7 @@ If macOS asks whether `airsaned` may accept incoming connections, click Allow. K
 
 ![Preview importing a scan from the C4400](docs/preview-import.png)
 
-To start `airsaned` automatically at login, see AirSane's [macOS instructions](https://github.com/SimulPiscator/AirSane/blob/master/README.macOS.md). The steps above run it as your user and need no sudo. Tested with AirSane 0.4.x on macOS 26.
+To start `airsaned` automatically at login, see AirSane's [macOS instructions](https://github.com/SimulPiscator/AirSane/blob/master/README.macOS.md). The steps above run it as your user and need no sudo. Tested with AirSane built from its `master` branch (commit ac02199) on macOS 26.
 
 ## Build from source (also for Intel Macs)
 
